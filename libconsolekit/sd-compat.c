@@ -425,8 +425,9 @@ void sd_login_monitor_unrefp(sd_login_monitor **m)
 int sd_login_monitor_flush(sd_login_monitor *monitor)
 {
 	struct kevent e;
-	EV_SET(&e, 0, EVFILT_USER, EV_CLEAR, 0, 0, NULL);
-	if (kevent(monitor->kq, &e, 1, 0, 0, 0) == -1)
+	const struct timespec zero = { 0, 0 };
+
+	if (kevent(monitor->kq, NULL, 0, &e, 1, &zero) == -1)
 		return -(errno);
 	return 0;
 }
