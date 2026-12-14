@@ -542,7 +542,15 @@ gboolean
 ck_system_can_hibernate (void)
 {
 #if __FreeBSD_version < 1600018
-        return freebsd_supports_sleep_state ("S4");
+        int s4bios;
+        size_t len = sizeof (s4bios);
+
+        /* ACPI may advertise S4 even when the firmware cannot save memory. */
+        if (!freebsd_supports_sleep_state ("S4"))
+                return FALSE;
+
+        return sysctlbyname ("hw.acpi.s4bios", &s4bios, &len, NULL, 0) == 0 &&
+               len == sizeof (s4bios) && s4bios != 0;
 #else
         return freebsd_supports_sleep_state ("fw_hibernate");
 #endif
